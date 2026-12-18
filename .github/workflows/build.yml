@@ -18,14 +18,14 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v3-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v4-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             git zip unzip curl openjdk-17-jdk python3-pip python3-setuptools \
-            autoconf libtool pkg-config zlib1g-dev libncurses-dev \
+            autoconf automake libtool libtool-bin m4 pkg-config zlib1g-dev libncurses-dev \
             cmake libffi-dev libssl-dev
           pip3 install --break-system-packages --upgrade buildozer cython==0.29.36 virtualenv
 
@@ -51,6 +51,8 @@ jobs:
       - name: Build APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          export ACLOCAL_PATH="/usr/share/aclocal"
+          rm -rf .buildozer/android/platform/build-*/build/other_builds/libffi
           buildozer android debug
 
       - name: Upload APK artifact
