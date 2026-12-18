@@ -18,7 +18,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install system dependencies
         run: |
@@ -28,6 +28,17 @@ jobs:
             autoconf libtool pkg-config zlib1g-dev libncurses-dev \
             cmake libffi-dev libssl-dev
           pip3 install --break-system-packages --upgrade buildozer cython==0.29.36 virtualenv
+
+      - name: Prepare Android SDK & Build-Tools
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          yes | buildozer android debug --sdkmanager-accept-licenses || true
+          SDKMANAGER=$(find "$HOME/.buildozer/android/platform/android-sdk" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses || true
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          fi
 
       - name: Build APK
         run: |
